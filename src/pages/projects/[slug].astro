@@ -39,8 +39,17 @@ const lb = (src: string) => shown.findIndex((ph) => ph.src === src);
 const LEAD_SIZES = '(min-width: 1024px) 50vw, (min-width: 768px) calc(100vw - 80px), calc(100vw - 40px)'; // inside the page gutters
 const leadSet = mediaSet(lead.src);
 const place = placeFull(p);
+// Search results can show this trail in place of the URL. Same path as the visible breadcrumb, with the home page
+// first and the project's own name last (the page's h1).
+const crumb = (position: number, name: string, path: string) =>
+  ({ '@type': 'ListItem', position, name, item: new URL(path, Astro.site).href });
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [crumb(1, 'P.K. Sompura', '/'), crumb(2, 'Temple Register', '/projects'), crumb(3, p.name, `/projects/${project.id}`)],
+};
 ---
-<Base title={`${p.name}${p.place && p.place !== p.name ? `, ${p.place}` : ''} · Temple Register · P.K. Sompura`} current="register"
+<Base title={`${p.name}${p.place && p.place !== p.name ? `, ${p.place}` : ''} · Temple Register · P.K. Sompura`} current="register" schema={[breadcrumbs]}
   preload={leadSet ? { srcset: leadSet.avif, sizes: LEAD_SIZES } : undefined}
   image={`/og/projects/${project.id}.jpg`} imageAlt={`${[p.name, place].filter(Boolean).join(', ')}: ${p.type}`}
   description={`${[p.name, place].filter(Boolean).join(', ')}. ${p.type} in the Temple Register of P.K. Sompura, temple architects and contractors.`}>

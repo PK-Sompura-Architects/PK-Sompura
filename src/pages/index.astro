@@ -26,8 +26,17 @@ const cncPhotos = [
   { label: 'CNC machine · DSCN2402–2403, upright', caption: 'A single-head CNC machine over white stone blocks', src: 'cnc-machine-2' },
   { label: 'CNC-cut panel, detail', caption: 'A CNC-cut panel', src: 'cnc-panel' },
 ];
+// The site's name for search results. Google reads it from the home page only, so it lives here; without it,
+// results can show the host ("Vercel") in its place.
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'P.K. Sompura',
+  alternateName: 'PK Sompura',
+  url: new URL('/', Astro.site).href,
+};
 ---
-<Base title="P.K. Sompura · Temple Architect & Contractor, Palitana">
+<Base title="P.K. Sompura · Temple Architect & Contractor, Palitana" schema={[website]}>
 
   <!-- §1 Hero: an architect's front elevation of a Nagara temple -->
   <section aria-labelledby="hero-title" class="lg:wrap lg:grid lg:grid-cols-12 lg:gap-x-6">

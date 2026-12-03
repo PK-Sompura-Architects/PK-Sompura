@@ -9,6 +9,7 @@ import SiteNav from '../components/SiteNav.astro';
 import Footer from '../components/Footer.astro';
 import Loader from '../components/Loader.astro';
 import { contact, type NavKey } from '../data/site';
+import { getCollection } from 'astro:content';
 // Preloaded so they don't wait for the CSS: the heading face (every h1, often the LCP) and the body face (its late
 // swap shifted the layout under the h1, CLS 0.034 on /contact).
 import caslon from '@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2?url';
@@ -23,6 +24,7 @@ interface Props {
   imageAlt?: string;
   preload?: { srcset: string; sizes: string }; // the page's LCP photo (AVIF srcset), fetched before everything else
   noindex?: boolean; // kept out of search results (the 404 page), with no canonical URL
+  schema?: Record<string, unknown>[]; // the page's own JSON-LD blocks (WebSite, BreadcrumbList), after the business
 }
 const {
   title,
@@ -33,6 +35,7 @@ const {
   imageAlt = 'P.K. Sompura, Temple Architect & Contractor, Palitana, Gujarat: Where Devotion Meets Stone.',
   preload,
   noindex = false,
+  schema = [],
 } = Astro.props;
 // Absolute URLs from the one site address in astro.config.mjs.
 // One address per page, with no trailing slash: the form the sitemap, every internal link and Google's results use.
@@ -41,6 +44,10 @@ const {
 const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const street = contact.address.slice(0, 3).join(', ');             // the last line is 'Palitana 364270, Gujarat'
+// Where the firm has built, from the register itself so it stays true as projects are added. No geo: the workshop's
+// coordinates aren't recorded anywhere, and a pin at the town centre would put the business in the wrong place.
+const areaServed = [...new Set((await getCollection('projects')).map((e) => e.data.state).filter(Boolean))]
+  .sort().map((name) => ({ '@type': 'State', name, containedInPlace: { '@type': 'Country', name: 'India' } }));
 const business = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
@@ -52,6 +59,7 @@ const business = {
   telephone: contact.phoneHref.replace('tel:', ''),
   email: contact.email,
   address: { '@type': 'PostalAddress', streetAddress: street, addressLocality: 'Palitana', postalCode: '364270', addressRegion: 'Gujarat', addressCountry: 'IN' },
+  areaServed,
   sameAs: [contact.instagramHref],
 };
 ---
@@ -79,6 +87,7 @@ const business = {
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(business)} />
+    {schema.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
     <!-- Google Search Console ownership (URL-prefix property https://pk-sompura.vercel.app/). Keep it: removing it unverifies the site. -->
     <meta name="google-site-verification" content="vf2I4TGnvommnmSFvOLe_RIFVCJ-E-wq9p-ghK-zTQ8" />
     <meta name="theme-color" content={theme === 'night' ? '#0E0E1F' : '#F4EFE6'} />
