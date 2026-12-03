@@ -35,7 +35,10 @@ const {
   noindex = false,
 } = Astro.props;
 // Absolute URLs from the one site address in astro.config.mjs.
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// One address per page, with no trailing slash: the form the sitemap, every internal link and Google's results use.
+// The directory build gives Astro.url.pathname a trailing slash ('/projects/varkhadi/'), so drop it here, where the
+// canonical and og:url both come from; vercel.json's trailingSlash 308-redirects the slashed form. '/' stays '/'.
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const street = contact.address.slice(0, 3).join(', ');             // the last line is 'Palitana 364270, Gujarat'
 const business = {
