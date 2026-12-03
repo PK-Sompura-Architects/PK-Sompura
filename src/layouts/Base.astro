@@ -94,7 +94,8 @@ const business = {
     <link rel="icon" type="image/webp" href="/logo.webp" />
     <link rel="preload" as="font" type="font/woff2" href={caslon} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={hanken} crossorigin />
-    {/* Light pages' h1 is .text-cut: its letters are this texture, so the h1 (LCP) can't paint before it arrives. */}
+    {/* Light pages' display headline is .text-cut (the h1, or on the home page the line under it): its letters are this
+        texture, so the headline (LCP) can't paint before it arrives. */}
     {theme === 'light' && <link rel="preload" as="image" href="/tex/cut.avif" type="image/avif" fetchpriority="high" />}
     {preload && <link rel="preload" as="image" type="image/avif" imagesrcset={preload.srcset} imagesizes={preload.sizes} fetchpriority="high" />}
     <script is:inline>
