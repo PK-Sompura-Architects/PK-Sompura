@@ -39,6 +39,13 @@ const lb = (src: string) => shown.findIndex((ph) => ph.src === src);
 const LEAD_SIZES = '(min-width: 1024px) 50vw, (min-width: 768px) calc(100vw - 80px), calc(100vw - 40px)'; // inside the page gutters
 const leadSet = mediaSet(lead.src);
 const place = placeFull(p);
+// The search snippet: the project's own factual text, so each page is described by what makes it different. A single
+// template for all 26 made them near-duplicates, and Google left some out of results as "very similar". "The firm"
+// reads fine on the page, under the name, but not alone in a search result, so the name goes in its place. No new
+// facts here: anything worth saying in the snippet belongs in `text` first.
+const description = p.text
+  ? p.text.replace(/\bthe firm\b/g, 'P.K. Sompura')
+  : `${[p.name, place].filter(Boolean).join(', ')}. ${p.type} by P.K. Sompura, temple architects and contractors.`;
 // Search results can show this trail in place of the URL. Same path as the visible breadcrumb, with the home page
 // first and the project's own name last (the page's h1).
 const crumb = (position: number, name: string, path: string) =>
@@ -52,7 +59,7 @@ const breadcrumbs = {
 <Base title={`${p.name}${p.place && p.place !== p.name ? `, ${p.place}` : ''} · Temple Register · P.K. Sompura`} current="register" schema={[breadcrumbs]}
   preload={leadSet ? { srcset: leadSet.avif, sizes: LEAD_SIZES } : undefined}
   image={`/og/projects/${project.id}.jpg`} imageAlt={`${[p.name, place].filter(Boolean).join(', ')}: ${p.type}`}
-  description={`${[p.name, place].filter(Boolean).join(', ')}. ${p.type} in the Temple Register of P.K. Sompura, temple architects and contractors.`}>
+  description={description}>
   <nav aria-label="Breadcrumb" class="wrap pt-6 font-mono text-[12px] text-slate-deep lg:pt-16 lg:text-[13px]">
     <a href="/projects" class="inline-flex min-h-11 items-center text-navy underline underline-offset-4 hover:text-saffron-text">Temple Register</a>
     <span class="mx-2.5" aria-hidden="true">/</span><span>{p.place || p.name}<span class="max-lg:hidden">{p.place && `, ${p.state}`}</span></span>
